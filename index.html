@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vammy — Virtual Assistant Mexico</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Open+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #1a2e4a;
+    --navy-dark: #0f1e33;
+    --blue: #2563eb;
+    --blue-pale: #e8f0fe;
+    --white: #ffffff;
+    --off-white: #f8fafc;
+    --gray: #f1f5f9;
+    --border: #e2e8f0;
+    --text: #1e293b;
+    --muted: #64748b;
+    --green: #10b981;
+    --yellow: #f59e0b;
+    --red: #ef4444;
+    --accent: #0ea5e9;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:'Open Sans',sans-serif; background:var(--off-white); color:var(--text); min-height:100vh; }
+  .app { display:flex; min-height:100vh; }
+
+  .sidebar { width:260px; background:var(--navy); display:flex; flex-direction:column; position:fixed; top:0; left:0; bottom:0; box-shadow:4px 0 20px rgba(0,0,0,0.15); }
+  .logo-area { padding:24px 24px 20px; border-bottom:1px solid rgba(255,255,255,0.08); background:var(--navy-dark); }
+  .logo-img { width:180px; margin-bottom:10px; display:block; }
+  .logo-fallback { font-family:'Montserrat',sans-serif; font-size:15px; font-weight:800; color:white; margin-bottom:10px; line-height:1.3; }
+  .logo-fallback span { color:#93c5fd; }
+  .vammy-badge { display:inline-flex; align-items:center; gap:6px; background:rgba(37,99,235,0.3); border:1px solid rgba(59,130,246,0.4); padding:4px 12px; border-radius:20px; font-family:'Montserrat',sans-serif; font-size:11px; font-weight:700; color:#93c5fd; letter-spacing:1px; text-transform:uppercase; }
+  .nav { padding:16px 12px; flex:1; overflow-y:auto; }
+  .nav-section-label { font-size:10px; letter-spacing:2px; text-transform:uppercase; color:rgba(255,255,255,0.3); padding:14px 12px 6px; font-family:'Montserrat',sans-serif; }
+  .nav-item { display:flex; align-items:center; gap:10px; padding:11px 14px; border-radius:8px; cursor:pointer; font-size:13.5px; color:rgba(255,255,255,0.65); transition:all 0.2s; margin-bottom:2px; font-weight:500; }
+  .nav-item:hover { background:rgba(255,255,255,0.07); color:white; }
+  .nav-item.active { background:var(--blue); color:white; box-shadow:0 2px 8px rgba(37,99,235,0.4); }
+  .nav-item .icon { font-size:15px; width:20px; text-align:center; }
+  .sidebar-footer { padding:16px 20px; border-top:1px solid rgba(255,255,255,0.08); background:var(--navy-dark); }
+  .status-dot { width:8px; height:8px; background:var(--green); border-radius:50%; animation:pulse 2s infinite; display:inline-block; margin-right:8px; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+
+  .main { margin-left:260px; flex:1; }
+  .topbar { background:var(--white); border-bottom:1px solid var(--border); padding:16px 32px; display:flex; justify-content:space-between; align-items:center; position:sticky; top:0; z-index:10; box-shadow:0 1px 4px rgba(0,0,0,0.05); }
+  .page-title { font-family:'Montserrat',sans-serif; font-size:18px; font-weight:700; color:var(--navy); }
+  .page-title span { color:var(--blue); }
+  .date-badge { background:var(--gray); border:1px solid var(--border); padding:7px 16px; border-radius:20px; font-size:12.5px; color:var(--muted); font-weight:500; }
+  .content { padding:28px 32px; }
+
+  .stats { display:grid; grid-template-columns:repeat(4,1fr); gap:16px; margin-bottom:24px; }
+  .stat-card { background:var(--white); border:1px solid var(--border); border-radius:12px; padding:22px; border-top:3px solid; box-shadow:0 1px 4px rgba(0,0,0,0.04); transition:box-shadow 0.2s; }
+  .stat-card:hover { box-shadow:0 4px 16px rgba(0,0,0,0.08); }
+  .stat-card.blue { border-top-color:var(--blue); }
+  .stat-card.green { border-top-color:var(--green); }
+  .stat-card.yellow { border-top-color:var(--yellow); }
+  .stat-card.accent { border-top-color:var(--accent); }
+  .stat-label { font-size:11.5px; color:var(--muted); text-transform:uppercase; letter-spacing:1px; font-weight:600; margin-bottom:8px; font-family:'Montserrat',sans-serif; }
+  .stat-value { font-family:'Montserrat',sans-serif; font-size:34px; font-weight:800; color:var(--navy); }
+  .stat-sub { font-size:12px; color:var(--muted); margin-top:4px; }
+
+  .card { background:var(--white); border:1px solid var(--border); border-radius:12px; overflow:hidden; box-shadow:0 1px 4px rgba(0,0,0,0.04); }
+  .card-header { padding:16px 20px; border-bottom:1px solid var(--border); display:flex; justify-content:space-between; align-items:center; }
+  .card-title { font-family:'Montserrat',sans-serif; font-size:14px; font-weight:700; color:var(--navy); }
+  .card-body { padding:20px; }
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:20px; margin-bottom:20px; }
+  .grid-main { display:grid; grid-template-columns:1.7fr 1fr; gap:20px; margin-bottom:20px; }
+
+  .lead-item { display:flex; align-items:center; gap:14px; padding:14px 20px; border-bottom:1px solid var(--border); transition:background 0.15s; }
+  .lead-item:last-child { border-bottom:none; }
+  .lead-item:hover { background:var(--off-white); }
+  .avatar { width:38px; height:38px; border-radius:8px; display:flex; align-items:center; justify-content:center; font-family:'Montserrat',sans-serif; font-size:14px; font-weight:700; flex-shrink:0; }
+  .lead-info { flex:1; min-width:0; }
+  .lead-name { font-size:14px; font-weight:600; color:var(--navy); margin-bottom:2px; }
+  .lead-meta { font-size:12px; color:var(--muted); }
+  .badge { padding:4px 11px; border-radius:20px; font-size:11px; font-weight:600; white-space:nowrap; font-family:'Montserrat',sans-serif; }
+  .badge-new { background:#eff6ff; color:var(--blue); }
+  .badge-sent { background:#fffbeb; color:var(--yellow); }
+  .badge-replied { background:#ecfdf5; color:var(--green); }
+  .badge-followup { background:#fef2f2; color:var(--red); }
+  .badge-booked { background:#f0f9ff; color:var(--accent); }
+  .action-btn { background:none; border:1px solid var(--border); color:var(--muted); padding:5px 12px; border-radius:6px; font-size:12px; cursor:pointer; font-family:'Open Sans',sans-serif; transition:all 0.2s; white-space:nowrap; }
+  .action-btn:hover { border-color:var(--blue); color:var(--blue); background:var(--blue-pale); }
+
+  .msg-form { display:flex; flex-direction:column; gap:14px; }
+  .form-row { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .input-group { display:flex; flex-direction:column; gap:5px; }
+  .input-label { font-size:11px; color:var(--muted); text-transform:uppercase; letter-spacing:1px; font-weight:600; font-family:'Montserrat',sans-serif; }
+  .input, .select { background:var(--off-white); border:1px solid var(--border); color:var(--text); padding:10px 14px; border-radius:8px; font-size:13.5px; font-family:'Open Sans',sans-serif; outline:none; transition:border-color 0.2s,box-shadow 0.2s; width:100%; }
+  .input:focus, .select:focus { border-color:var(--blue); box-shadow:0 0 0 3px rgba(37,99,235,0.08); background:white; }
+  .generate-btn { background:var(--navy); border:none; color:white; padding:13px; border-radius:8px; font-size:14px; font-weight:700; font-family:'Montserrat',sans-serif; cursor:pointer; transition:background 0.2s,transform 0.1s; letter-spacing:0.3px; }
+  .generate-btn:hover { background:var(--blue); transform:translateY(-1px); }
+  .msg-output { background:var(--off-white); border:1px solid var(--border); border-radius:8px; padding:16px; font-size:13.5px; line-height:1.75; color:var(--text); min-height:120px; white-space:pre-wrap; position:relative; }
+  .msg-output.placeholder { color:var(--muted); font-style:italic; }
+  .copy-btn { position:absolute; top:10px; right:10px; background:var(--white); border:1px solid var(--border); color:var(--muted); padding:5px 12px; border-radius:6px; font-size:11.5px; cursor:pointer; font-family:'Montserrat',sans-serif; font-weight:600; transition:all 0.2s; }
+  .copy-btn:hover { color:var(--blue); border-color:var(--blue); }
+
+  .target-item { display:flex; align-items:center; gap:12px; margin-bottom:16px; }
+  .target-label { font-size:12.5px; color:var(--muted); width:110px; flex-shrink:0; font-weight:500; }
+  .target-bar { flex:1; background:var(--gray); border-radius:4px; height:7px; overflow:hidden; }
+  .target-fill { height:100%; border-radius:4px; transition:width 1s ease; }
+  .target-count { font-size:12.5px; font-weight:700; width:55px; text-align:right; color:var(--navy); font-family:'Montserrat',sans-serif; }
+
+  .task-item { display:flex; align-items:center; gap:12px; padding:13px 20px; border-bottom:1px solid var(--border); }
+  .task-item:last-child { border-bottom:none; }
+  .task-check { width:18px; height:18px; border:2px solid var(--border); border-radius:5px; cursor:pointer; flex-shrink:0; display:flex; align-items:center; justify-content:center; transition:all 0.2s; background:white; }
+  .task-check.done { background:var(--green); border-color:var(--green); }
+  .task-check.done::after { content:'✓'; font-size:11px; color:white; font-weight:700; }
+  .task-text { font-size:13.5px; flex:1; color:var(--text); }
+  .task-text.done { text-decoration:line-through; color:var(--muted); }
+
+  .modal-overlay { display:none; position:fixed; inset:0; background:rgba(15,30,51,0.6); z-index:100; align-items:center; justify-content:center; backdrop-filter:blur(3px); }
+  .modal-overlay.open { display:flex; }
+  .modal { background:var(--white); border:1px solid var(--border); border-radius:16px; padding:30px; width:500px; max-width:95vw; box-shadow:0 20px 60px rgba(0,0,0,0.2); animation:slideUp 0.25s ease; }
+  @keyframes slideUp { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:translateY(0)} }
+  .modal-title { font-family:'Montserrat',sans-serif; font-size:18px; font-weight:800; color:var(--navy); margin-bottom:4px; }
+  .modal-sub { font-size:13px; color:var(--muted); margin-bottom:22px; }
+  .modal-actions { display:flex; gap:10px; margin-top:22px; justify-content:flex-end; }
+  .btn-secondary { background:var(--gray); border:1px solid var(--border); color:var(--text); padding:10px 20px; border-radius:8px; font-size:13px; cursor:pointer; font-family:'Montserrat',sans-serif; font-weight:600; transition:all 0.2s; }
+  .btn-primary { background:var(--navy); border:none; color:white; padding:10px 20px; border-radius:8px; font-size:13px; font-weight:700; cursor:pointer; font-family:'Montserrat',sans-serif; transition:background 0.2s; }
+  .btn-primary:hover { background:var(--blue); }
+  .add-lead-btn { background:var(--navy); border:none; color:white; padding:8px 16px; border-radius:8px; font-size:12px; font-weight:700; cursor:pointer; font-family:'Montserrat',sans-serif; transition:background 0.2s; }
+  .add-lead-btn:hover { background:var(--blue); }
+  .tag { font-size:11.5px; background:var(--gray); border:1px solid var(--border); padding:3px 10px; border-radius:20px; color:var(--muted); font-weight:600; font-family:'Montserrat',sans-serif; }
+  .empty-state { text-align:center; padding:36px; color:var(--muted); font-size:13.5px; }
+  .copied-toast { position:fixed; bottom:24px; right:24px; background:var(--navy); color:white; padding:12px 22px; border-radius:10px; font-size:13.5px; font-weight:600; opacity:0; transform:translateY(10px); transition:all 0.3s; z-index:999; pointer-events:none; font-family:'Montserrat',sans-serif; box-shadow:0 4px 16px rgba(0,0,0,0.2); }
+  .copied-toast.show { opacity:1; transform:translateY(0); }
+  .select-sm { background:var(--off-white); border:1px solid var(--border); color:var(--text); padding:5px 8px; border-radius:6px; font-size:12px; font-family:'Open Sans',sans-serif; outline:none; cursor:pointer; width:145px; }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="logo-area">
+      <img src="https://virtualassistantmexico.com/wp-content/uploads/2024/03/VIRTUAL-ASSISTANT-LOGO-330x76.png" alt="Virtual Assistant Mexico" class="logo-img" onerror="this.style.display='none';document.getElementById('logo-fallback').style.display='block'">
+      <div id="logo-fallback" class="logo-fallback" style="display:none">VIRTUAL ASSISTANT<br><span>MEXICO</span></div>
+      <div class="vammy-badge">⚡ Vammy Dashboard</div>
+    </div>
+    <nav class="nav">
+      <div class="nav-section-label">Overview</div>
+      <div class="nav-item active" onclick="showSection('dashboard')"><span class="icon">📊</span> Dashboard</div>
+      <div class="nav-item" onclick="showSection('leads')"><span class="icon">👥</span> My Leads</div>
+      <div class="nav-section-label">Tools</div>
+      <div class="nav-item" onclick="showSection('messages')"><span class="icon">💬</span> Message Generator</div>
+      <div class="nav-item" onclick="showSection('tasks')"><span class="icon">✅</span> Daily Tasks</div>
+      <div class="nav-section-label">Strategy</div>
+      <div class="nav-item" onclick="showSection('states')"><span class="icon">🗺️</span> State Schedule</div>
+    </nav>
+    <div class="sidebar-footer">
+      <span class="status-dot"></span>
+      <span style="font-size:12px;color:rgba(255,255,255,0.5);font-weight:500">Outreach active</span>
+      <div style="font-size:11px;color:rgba(255,255,255,0.25);margin-top:4px">Virtual Assistant Mexico © 2026</div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="topbar">
+      <div class="page-title">Good morning, <span>Manager</span> 👋</div>
+      <div class="date-badge" id="dateDisplay"></div>
+    </div>
+    <div class="content">
+
+      <div id="section-dashboard">
+        <div class="stats">
+          <div class="stat-card blue"><div class="stat-label">Requests Sent</div><div class="stat-value" id="stat-sent">0</div><div class="stat-sub">This week</div></div>
+          <div class="stat-card accent"><div class="stat-label">Connected</div><div class="stat-value" id="stat-connected">0</div><div class="stat-sub">Accepted</div></div>
+          <div class="stat-card green"><div class="stat-label">Replied</div><div class="stat-value" id="stat-replied">0</div><div class="stat-sub">Interested</div></div>
+          <div class="stat-card yellow"><div class="stat-label">Calls Booked</div><div class="stat-value" id="stat-booked">0</div><div class="stat-sub">This week</div></div>
+        </div>
+        <div class="grid-main">
+          <div class="card">
+            <div class="card-header"><div class="card-title">🔔 Follow-Ups Needed</div><span class="tag" id="followup-count">0 pending</span></div>
+            <div id="followup-list"></div>
+          </div>
+          <div class="card">
+            <div class="card-header"><div class="card-title">📈 Weekly Progress</div></div>
+            <div class="card-body">
+              <div class="target-item"><div class="target-label">Requests</div><div class="target-bar"><div class="target-fill" id="bar-sent" style="background:var(--blue);width:0%"></div></div><div class="target-count" id="pct-sent">0/100</div></div>
+              <div class="target-item"><div class="target-label">Connected</div><div class="target-bar"><div class="target-fill" id="bar-connected" style="background:var(--accent);width:0%"></div></div><div class="target-count" id="pct-connected">0/30</div></div>
+              <div class="target-item"><div class="target-label">Replied</div><div class="target-bar"><div class="target-fill" id="bar-replied" style="background:var(--green);width:0%"></div></div><div class="target-count" id="pct-replied">0/8</div></div>
+              <div class="target-item"><div class="target-label">Calls Booked</div><div class="target-bar"><div class="target-fill" id="bar-booked" style="background:var(--yellow);width:0%"></div></div><div class="target-count" id="pct-booked">0/2</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="section-leads" style="display:none">
+        <div class="card">
+          <div class="card-header"><div class="card-title">👥 All Leads</div><button class="add-lead-btn" onclick="openAddLead()">+ Add Lead</button></div>
+          <div id="leads-list"></div>
+        </div>
+      </div>
+
+      <div id="section-messages" style="display:none">
+        <div class="grid2">
+          <div class="card">
+            <div class="card-header"><div class="card-title">⚡ Message Generator</div></div>
+            <div class="card-body">
+              <div class="msg-form">
+                <div class="form-row">
+                  <div class="input-group"><div class="input-label">First Name</div><input class="input" id="msg-name" placeholder="e.g. Gabriel"/></div>
+                  <div class="input-group"><div class="input-label">State</div><select class="select" id="msg-state"><option>California</option><option>Texas</option><option>Nevada</option><option>New Mexico</option><option>Utah</option><option>Oregon</option><option>Washington</option></select></div>
+                </div>
+                <div class="form-row">
+                  <div class="input-group"><div class="input-label">Niche</div><select class="select" id="msg-niche"><option>Real Estate</option><option>Medical / Dental</option><option>E-commerce</option><option>Solopreneur</option></select></div>
+                  <div class="input-group"><div class="input-label">Message Type</div><select class="select" id="msg-type"><option>Connection Request</option><option>First Message</option><option>Follow Up (Day 4)</option><option>Pitch Message</option></select></div>
+                </div>
+                <button class="generate-btn" onclick="generateMessage()">⚡ Generate Message</button>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header"><div class="card-title">📋 Generated Message</div></div>
+            <div class="card-body"><div class="msg-output placeholder" id="msg-output">Fill in the form and click Generate to get your personalized LinkedIn message...<button class="copy-btn" onclick="copyMessage()" style="display:none" id="copy-btn">Copy</button></div></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="section-tasks" style="display:none">
+        <div class="card">
+          <div class="card-header"><div class="card-title">✅ Daily Checklist</div><span class="tag" id="task-progress">0/6 done</span></div>
+          <div id="task-list"></div>
+        </div>
+      </div>
+
+      <div id="section-states" style="display:none">
+        <div class="card" style="margin-bottom:20px">
+          <div class="card-header"><div class="card-title">📅 Weekly Rotation Schedule</div></div>
+          <div class="card-body">
+            <p style="font-size:13px;color:var(--muted);margin-bottom:20px">Rotate through all 7 states each week to maximize reach without burning any single market.</p>
+            <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:12px">
+              <div style="background:var(--off-white);border:1px solid var(--border);border-top:3px solid var(--navy);border-radius:10px;padding:16px;text-align:center"><div style="font-family:'Montserrat',sans-serif;font-size:13px;font-weight:800;color:var(--navy);margin-bottom:10px">Mon</div><div style="font-size:12px;color:var(--text);line-height:1.7">California<br>Texas</div></div>
+              <div style="background:var(--off-white);border:1px solid var(--border);border-top:3px solid var(--navy);border-radius:10px;padding:16px;text-align:center"><div style="font-family:'Montserrat',sans-serif;font-size:13px;font-weight:800;color:var(--navy);margin-bottom:10px">Tue</div><div style="font-size:12px;color:var(--text);line-height:1.7">Texas<br>Nevada</div></div>
+              <div style="background:var(--blue-pale);border:1px solid var(--blue);border-top:3px solid var(--blue);border-radius:10px;padding:16px;text-align:center"><div style="font-family:'Montserrat',sans-serif;font-size:13px;font-weight:800;color:var(--blue);margin-bottom:10px">Wed</div><div style="font-size:12px;color:var(--text);line-height:1.7">Post Content<br>Follow Ups</div></div>
+              <div style="background:var(--off-white);border:1px solid var(--border);border-top:3px solid var(--navy);border-radius:10px;padding:16px;text-align:center"><div style="font-family:'Montserrat',sans-serif;font-size:13px;font-weight:800;color:var(--navy);margin-bottom:10px">Thu</div><div style="font-size:12px;color:var(--text);line-height:1.7">Nevada<br>New Mexico</div></div>
+              <div style="background:var(--off-white);border:1px solid var(--border);border-top:3px solid var(--navy);border-radius:10px;padding:16px;text-align:center"><div style="font-family:'Montserrat',sans-serif;font-size:13px;font-weight:800;color:var(--navy);margin-bottom:10px">Fri</div><div style="font-size:12px;color:var(--text);line-height:1.7">Utah + OR<br>Washington</div></div>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title">🗺️ Target States Overview</div></div>
+          <div style="display:grid;grid-template-columns:1fr 1fr">
+            <div style="padding:16px 20px;border-bottom:1px solid var(--border);border-right:1px solid var(--border);display:flex;justify-content:space-between;align-items:center"><div><div style="font-family:'Montserrat',sans-serif;font-size:14px;font-weight:700;color:var(--navy)">California</div><div style="font-size:12px;color:var(--muted);margin-top:3px">Real Estate + E-commerce</div></div><div style="font-size:11.5px;background:var(--blue-pale);color:var(--blue);padding:4px 12px;border-radius:20px;font-weight:600;font-family:'Montserrat',sans-serif">39% Hispanic</div></div>
+            <div style="padding:16px 20px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center"><div><div style="font-family:'Montserrat',sans-serif;font-size:14px;font-weight:700;color:var(--navy)">Texas</div><div style="font-size:12px;color:var(--muted);margin-top:3px">Medical / Dental</div></div><div style="font-size:11.5px;background:var(--blue-pale);color:var(--blue);padding:4px 12px;border-radius:20px;font-weight:600;font-family:'Montserrat',sans-serif">40% Hispanic</div></div>
+            <div style="padding:16px 20px;border-bottom:1px solid var(--border);border-right:1px solid var(--border);display:flex;justify-content:space-between;align-items:center"><div><div style="font-family:'Montserrat',sans-serif;font-size:14px;font-weight:700;color:var(--navy)">Nevada</div><div style="font-size:12px;color:var(--muted);margin-top:3px">Real Estate</div></div><div style="font-size:11.5px;background:var(--blue-pale);color:var(--blue);padding:4px 12px;border-radius:20px;font-weight:600;font-family:'Montserrat',sans-serif">29% Hispanic</div></div>
+            <div style="padding:16px 20px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center"><div><div style="font-family:'Montserrat',sans-serif;font-size:14px;font-weight:700;color:var(--navy)">New Mexico</div><div style="font-size:12px;color:var(--muted);margin-top:3px">Medical / Dental</div></div><div style="font-size:11.5px;background:var(--blue-pale);color:var(--blue);padding:4px 12px;border-radius:20px;font-weight:600;font-family:'Montserrat',sans-serif">49% Hispanic</div></div>
+            <div style="padding:16px 20px;border-bottom:1px solid var(--border);border-right:1px solid var(--border);display:flex;justify-content:space-between;align-items:center"><div><div style="font-family:'Montserrat',sans-serif;font-size:14px;font-weight:700;color:var(--navy)">Utah</div><div style="font-size:12px;color:var(--muted);margin-top:3px">Real Estate + E-commerce</div></div><div style="font-size:11.5px;background:var(--blue-pale);color:var(--blue);padding:4px 12px;border-radius:20px;font-weight:600;font-family:'Montserrat',sans-serif">Fast growing</div></div>
+            <div style="padding:16px 20px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center"><div><div style="font-family:'Montserrat',sans-serif;font-size:14px;font-weight:700;color:var(--navy)">Oregon</div><div style="font-size:12px;color:var(--muted);margin-top:3px">E-commerce</div></div><div style="font-size:11.5px;background:var(--blue-pale);color:var(--blue);padding:4px 12px;border-radius:20px;font-weight:600;font-family:'Montserrat',sans-serif">Low competition</div></div>
+            <div style="padding:16px 20px;border-right:1px solid var(--border);display:flex;justify-content:space-between;align-items:center"><div><div style="font-family:'Montserrat',sans-serif;font-size:14px;font-weight:700;color:var(--navy)">Washington</div><div style="font-size:12px;color:var(--muted);margin-top:3px">E-commerce</div></div><div style="font-size:11.5px;background:var(--blue-pale);color:var(--blue);padding:4px 12px;border-radius:20px;font-weight:600;font-family:'Montserrat',sans-serif">Amazon effect</div></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+</div>
+
+<div class="modal-overlay" id="modal-overlay">
+  <div class="modal">
+    <div class="modal-title">Add New Lead</div>
+    <div class="modal-sub">Track a new LinkedIn prospect in your pipeline</div>
+    <div style="display:flex;flex-direction:column;gap:14px">
+      <div class="form-row">
+        <div class="input-group"><div class="input-label">Full Name</div><input class="input" id="lead-name" placeholder="Gabriel Nava"/></div>
+        <div class="input-group"><div class="input-label">State</div><select class="select" id="lead-state"><option>California</option><option>Texas</option><option>Nevada</option><option>New Mexico</option><option>Utah</option><option>Oregon</option><option>Washington</option></select></div>
+      </div>
+      <div class="form-row">
+        <div class="input-group"><div class="input-label">Niche</div><select class="select" id="lead-niche"><option>Real Estate</option><option>Medical / Dental</option><option>E-commerce</option><option>Solopreneur</option></select></div>
+        <div class="input-group"><div class="input-label">Status</div><select class="select" id="lead-status"><option value="new">New Lead</option><option value="sent">Message Sent</option><option value="replied">Replied</option><option value="followup">Follow Up Needed</option><option value="booked">Call Booked</option></select></div>
+      </div>
+      <div class="input-group"><div class="input-label">LinkedIn URL (optional)</div><input class="input" id="lead-url" placeholder="https://linkedin.com/in/..."/></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-secondary" onclick="closeModal()">Cancel</button>
+      <button class="btn-primary" onclick="saveLead()">Save Lead</button>
+    </div>
+  </div>
+</div>
+<div class="copied-toast" id="toast">✓ Copied to clipboard!</div>
+
+<script>
+let leads = JSON.parse(localStorage.getItem('vammy_leads')||'[]');
+let tasks = JSON.parse(localStorage.getItem('vammy_tasks')||'null')||[
+  {text:'Send 20 connection requests — California',done:false},
+  {text:'Send 20 connection requests — Texas',done:false},
+  {text:'Follow up with Day 3 connections',done:false},
+  {text:'Post content on LinkedIn company page',done:false},
+  {text:'Log all new leads in Vammy',done:false},
+  {text:'Review replies and book calls',done:false}
+];
+function save(){localStorage.setItem('vammy_leads',JSON.stringify(leads));localStorage.setItem('vammy_tasks',JSON.stringify(tasks));}
+const days=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const months=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const now=new Date();
+document.getElementById('dateDisplay').textContent=days[now.getDay()]+', '+months[now.getMonth()]+' '+now.getDate()+', '+now.getFullYear();
+
+function showSection(name){
+  ['dashboard','leads','messages','tasks','states'].forEach(s=>{document.getElementById('section-'+s).style.display=s===name?'block':'none';});
+  document.querySelectorAll('.nav-item').forEach(el=>{el.classList.toggle('active',el.getAttribute('onclick')?.includes(name));});
+  if(name==='leads')renderLeads();
+  if(name==='tasks')renderTasks();
+  if(name==='dashboard')renderDashboard();
+}
+
+function renderDashboard(){
+  const sent=leads.length,connected=leads.filter(l=>['replied','followup','booked','sent'].includes(l.status)).length,replied=leads.filter(l=>l.status==='replied').length,booked=leads.filter(l=>l.status==='booked').length;
+  document.getElementById('stat-sent').textContent=sent;
+  document.getElementById('stat-connected').textContent=connected;
+  document.getElementById('stat-replied').textContent=replied;
+  document.getElementById('stat-booked').textContent=booked;
+  [['sent',sent,100],['connected',connected,30],['replied',replied,8],['booked',booked,2]].forEach(([k,v,t])=>{
+    document.getElementById('bar-'+k).style.width=Math.min(100,Math.round(v/t*100))+'%';
+    document.getElementById('pct-'+k).textContent=v+'/'+t;
+  });
+  const followups=leads.filter(l=>l.status==='followup');
+  document.getElementById('followup-count').textContent=followups.length+' pending';
+  const fl=document.getElementById('followup-list');
+  if(!followups.length){fl.innerHTML='<div class="empty-state">No follow-ups needed right now 🎉<br><span style="font-size:12px">All caught up!</span></div>';}
+  else{fl.innerHTML=followups.map(l=>'<div class="lead-item"><div class="avatar" style="background:#fef2f2;color:var(--red)">'+l.name.charAt(0)+'</div><div class="lead-info"><div class="lead-name">'+l.name+'</div><div class="lead-meta">'+l.niche+' · '+l.state+'</div></div><button class="action-btn" onclick="goGenerateFollowUp(\''+l.name+'\',\''+l.state+'\',\''+l.niche+'\')">Generate msg</button></div>').join('');}
+}
+
+const statusLabels={new:'New Lead',sent:'Msg Sent',replied:'Replied',followup:'Follow Up',booked:'Call Booked'};
+const statusClass={new:'badge-new',sent:'badge-sent',replied:'badge-replied',followup:'badge-followup',booked:'badge-booked'};
+const avatarBg=['#eff6ff','#ecfdf5','#fffbeb','#f0f9ff','#faf5ff'];
+const avatarFg=['#2563eb','#10b981','#f59e0b','#0ea5e9','#8b5cf6'];
+
+function renderLeads(){
+  const list=document.getElementById('leads-list');
+  if(!leads.length){list.innerHTML='<div class="empty-state">No leads yet.<br><span style="font-size:12px">Click \"+ Add Lead\" to start tracking your prospects.</span></div>';return;}
+  list.innerHTML=leads.map((l,i)=>'<div class="lead-item"><div class="avatar" style="background:'+avatarBg[i%5]+';color:'+avatarFg[i%5]+'">'+l.name.charAt(0).toUpperCase()+'</div><div class="lead-info"><div class="lead-name">'+l.name+'</div><div class="lead-meta">'+l.niche+' · '+l.state+(l.url?' · <a href="'+l.url+'" target="_blank" style="color:var(--blue);text-decoration:none;font-weight:600">LinkedIn ↗</a>':'')+'</div></div><span class="badge '+statusClass[l.status]+'">'+statusLabels[l.status]+'</span><select class="select-sm" onchange="updateStatus('+i+',this.value)">'+Object.entries(statusLabels).map(([v,t])=>'<option value="'+v+'"'+(l.status===v?' selected':'')+'>'+t+'</option>').join('')+'</select><button class="action-btn" onclick="removeLead('+i+')" style="color:var(--red);border-color:transparent">✕</button></div>').join('');
+}
+
+function updateStatus(i,val){leads[i].status=val;save();renderDashboard();}
+function removeLead(i){leads.splice(i,1);save();renderLeads();renderDashboard();}
+function openAddLead(){document.getElementById('modal-overlay').classList.add('open');}
+function closeModal(){document.getElementById('modal-overlay').classList.remove('open');}
+function saveLead(){
+  const name=document.getElementById('lead-name').value.trim();
+  if(!name)return;
+  leads.push({name,state:document.getElementById('lead-state').value,niche:document.getElementById('lead-niche').value,status:document.getElementById('lead-status').value,url:document.getElementById('lead-url').value.trim()});
+  save();closeModal();
+  document.getElementById('lead-name').value='';
+  document.getElementById('lead-url').value='';
+  renderLeads();renderDashboard();
+}
+
+const messages={
+  'Connection Request':(n,s,ni)=>({'Real Estate':'Hey '+n+'! I help real estate agents in '+s+' stop drowning in admin work — so they can focus on what actually makes them money. Would love to connect! 🏡','Medical / Dental':'Hi '+n+'! I help medical and dental offices in '+s+' with bilingual admin support so their team can focus on patients. Would love to connect!','E-commerce':'Hey '+n+'! I support e-commerce brands in '+s+' with bilingual customer service VAs. Would love to connect and share what we do! 🚀','Solopreneur':'Hey '+n+'! I help solopreneurs in '+s+' delegate their workload to bilingual VAs so they can focus on growing. Would love to connect!'}[ni]),
+  'First Message':(n,s,ni)=>'Hey '+n+', really appreciate the connect! 🙌\n\nI\'ll get straight to it — I run a team of bilingual virtual assistants based in Mexico, and we specialize in supporting '+ni.toLowerCase()+' businesses across '+s+'.\n\nHere\'s what our clients usually tell us before working with us:\n❌ Too much time lost on admin and follow-ups\n❌ Leads or patients falling through the cracks\n❌ No time to focus on growing the business\n\nAfter working with us:\n✅ All of that — handled\n✅ Bilingual support for Spanish-speaking clients\n✅ A fraction of the cost of a US-based hire\n\nHonest question '+n+' — how many hours a week do you think admin tasks are costing you right now? 🚀',
+  'Follow Up (Day 4)':(n,s,ni)=>'Hey '+n+', just circling back on my last message!\n\nI know things get busy — totally get it. But if delegating tasks is something you\'ve been thinking about, I\'d love to share how we\'ve helped other '+ni.toLowerCase()+' businesses in '+s+' save 15-20 hours per week.\n\nWould a quick 15-minute call this week work for you? No pressure at all — just a conversation. 😊',
+  'Pitch Message':(n,s,ni)=>'Great to hear from you '+n+'! Here\'s a quick overview of how Virtual Assistant Mexico works:\n\n• We match you with a bilingual VA (English + Spanish) from Mexico\n• Same or close time zone — no communication lag\n• Significantly lower cost than a US-based hire\n• Month-to-month retainer — no long-term contracts required\n• We handle onboarding and ongoing quality control\n\nThe best next step is a quick 15-minute call so I can understand your specific needs and match you with the right VA for your '+ni.toLowerCase()+' business in '+s+'.\n\nWhen works best for you this week? 🗓️'
+};
+
+function generateMessage(){
+  const name=document.getElementById('msg-name').value.trim()||'there';
+  const state=document.getElementById('msg-state').value;
+  const niche=document.getElementById('msg-niche').value;
+  const type=document.getElementById('msg-type').value;
+  const fn=messages[type];
+  const text=typeof fn==='function'?fn(name,state,niche):'';
+  const out=document.getElementById('msg-output');
+  out.classList.remove('placeholder');
+  out.textContent=text;
+  const copyBtn=document.getElementById('copy-btn');
+  copyBtn.style.display='block';
+  out.appendChild(copyBtn);
+}
+
+function goGenerateFollowUp(name,state,niche){
+  showSection('messages');
+  document.getElementById('msg-name').value=name;
+  document.getElementById('msg-state').value=state;
+  document.getElementById('msg-niche').value=niche;
+  document.getElementById('msg-type').value='Follow Up (Day 4)';
+  generateMessage();
+}
+
+function copyMessage(){
+  const text=document.getElementById('msg-output').textContent;
+  navigator.clipboard.writeText(text).then(()=>{const t=document.getElementById('toast');t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2000);});
+}
+
+function renderTasks(){
+  const done=tasks.filter(t=>t.done).length;
+  document.getElementById('task-progress').textContent=done+'/'+tasks.length+' done';
+  document.getElementById('task-list').innerHTML=tasks.map((t,i)=>'<div class="task-item"><div class="task-check '+(t.done?'done':'')+'" onclick="toggleTask('+i+')"></div><div class="task-text '+(t.done?'done':'')+'">'+t.text+'</div></div>').join('');
+}
+
+function toggleTask(i){tasks[i].done=!tasks[i].done;save();renderTasks();}
+
+renderDashboard();
+</script>
+</body>
+</html>
